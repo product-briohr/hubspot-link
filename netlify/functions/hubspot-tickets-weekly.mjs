@@ -7,6 +7,9 @@ export const config = {
 
 const JIRA_CLOUD_ID = "e38dd556-d5ba-4444-8e93-93420ba8123c";
 
+// Kill switch — set to true to disable the weekly run. Flip back to false to resume.
+const DISABLED = true;
+
 function log(level, step, msg, data = {}) {
   const entry = { ts: new Date().toISOString(), level, step, msg, ...data };
   level === "ERROR" ? console.error(JSON.stringify(entry)) : console.log(JSON.stringify(entry));
@@ -14,6 +17,11 @@ function log(level, step, msg, data = {}) {
 
 export default async () => {
   try {
+    if (DISABLED) {
+      log("WARN", "DISABLED", "Function is disabled via kill switch — skipping run");
+      return new Response("Disabled", { status: 200 });
+    }
+
     log("INFO", "START", "Function invoked", { utcNow: new Date().toISOString() });
 
     // Validate env vars
